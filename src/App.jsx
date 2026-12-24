@@ -424,7 +424,14 @@ export default function App() {
             <div>
               <small>REEF HEALTH</small>
               <strong>{stats.health}%</strong>
-              <div className="meter">
+              <div
+                className="meter"
+                role="progressbar"
+                aria-label="Reef health"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={stats.health}
+              >
                 <i style={{ width: `${stats.health}%` }} />
               </div>
             </div>
@@ -433,7 +440,14 @@ export default function App() {
               <strong>
                 {stats.restored}/{level.target}
               </strong>
-              <div className="meter">
+              <div
+                className="meter"
+                role="progressbar"
+                aria-label="Coral restoration progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={restoredPct}
+              >
                 <i style={{ width: `${restoredPct}%` }} />
               </div>
             </div>
