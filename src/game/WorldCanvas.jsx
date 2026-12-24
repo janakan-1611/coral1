@@ -722,6 +722,35 @@ export default function WorldCanvas({
       // Prompt badge on top of diver/item
       if (nearestItem && curState === 'playing') {
         drawPromptTag(nearestItem, curResources);
+      } else if (curState === 'playing') {
+        const candidates = world.items.filter((it) => !it.done && (curResources > 0 || it.type !== 'coral'));
+        const pool = candidates.length > 0 ? candidates : world.items.filter((it) => !it.done);
+        let guide = null;
+        let guideDist = Infinity;
+        pool.forEach((it) => {
+          const d = Math.hypot(it.x - p.x, it.y - p.y);
+          if (d < guideDist) {
+            guideDist = d;
+            guide = it;
+          }
+        });
+        if (guide && guideDist > INTERACT_RANGE) {
+          const angle = Math.atan2(guide.y - p.y, guide.x - p.x);
+          const gx = p.x + Math.cos(angle) * 32;
+          const gy = p.y + Math.sin(angle) * 32;
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.rotate(angle);
+          ctx.fillStyle = guide.type === 'pearl' ? '#dfd7ff' : guide.type === 'shell' ? '#ffe29c' : '#83dfcf';
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.moveTo(6, 0);
+          ctx.lineTo(-4, -4);
+          ctx.lineTo(-4, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       // Particles
