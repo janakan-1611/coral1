@@ -602,10 +602,15 @@ export default function App() {
               </button>
             </div>
           </div>
-          {notice && <p className="notice">{notice}</p>}
+          {notice && (
+            <p className="notice" role="status" aria-live="polite">
+              {notice}
+            </p>
+          )}
           <p className="game-tip">
-            Swim close to coral and glowing objects (or click/tap to swim), then press <kbd>E</kbd>{' '}
-            to interact. Shells provide supplies; restore coral to raise reef health.
+            Swim close to coral and glowing objects (or click/tap to swim), hold <kbd>Shift</kbd>{' '}
+            to boost, and press <kbd>E</kbd> to interact. Shells provide supplies; restore coral to
+            raise reef health.
           </p>
         </section>
       )}
