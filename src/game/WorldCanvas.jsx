@@ -201,7 +201,7 @@ export default function WorldCanvas({
 
     const items = generateLayout(level, runId);
     const world = (worldRef.current = {
-      player: { nx: 0.11, ny: 0.5, x: 100, y: 245, r: 17, facing: 1, tilt: 0 },
+      player: { nx: 0.11, ny: 0.5, x: 100, y: 245, r: 17, facing: 1, tilt: 0, boost: 100, boosting: false },
       items,
       bubbles: Array.from({ length: 34 }, () => ({
         nx: Math.random(),
@@ -456,8 +456,15 @@ export default function WorldCanvas({
         }
 
         const mag = Math.hypot(dx, dy);
+        const wantsBoost = Boolean(k.Shift) && mag > 0.05 && p.boost > 2;
+        p.boosting = wantsBoost;
+        if (wantsBoost) {
+          p.boost = Math.max(0, p.boost - 1.15 * dt);
+        } else {
+          p.boost = Math.min(100, p.boost + 0.55 * dt);
+        }
         if (mag > 0.05) {
-          const speed = 3.25 * dt;
+          const speed = (wantsBoost ? 5.35 : 3.25) * dt;
           const vx = (dx / mag) * speed;
           const vy = (dy / mag) * speed;
           p.x = clamp(p.x + vx, 26, width - 26);
@@ -467,15 +474,15 @@ export default function WorldCanvas({
           if (Math.abs(vx) > 0.1) p.facing = vx >= 0 ? 1 : -1;
           p.tilt = clamp(vy * 0.08, -0.25, 0.25);
 
-          if (Math.random() < 0.16 * dt) {
+          if (Math.random() < (wantsBoost ? 0.5 : 0.16) * dt) {
             world.particles.push({
               x: p.x - p.facing * 12,
               y: p.y + (Math.random() - 0.5) * 6,
-              vx: -p.facing * 0.4,
+              vx: -p.facing * (wantsBoost ? 1.1 : 0.4),
               vy: -0.6 - Math.random() * 0.5,
-              r: 1.5 + Math.random() * 2,
-              life: 0.75,
-              color: '#bff7f0'
+              r: (wantsBoost ? 2.2 : 1.5) + Math.random() * 2,
+              life: wantsBoost ? 0.9 : 0.75,
+              color: wantsBoost ? '#83dfcf' : '#bff7f0'
             });
           }
         } else {
@@ -689,6 +696,16 @@ export default function WorldCanvas({
       ctx.arc(6, -18, 4.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+
+      // Subtle swim boost meter under diver when below full
+      if (p.boost < 99) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(4, 24, 40, 0.7)';
+        ctx.fillRect(p.x - 16, p.y + 20, 32, 4);
+        ctx.fillStyle = p.boosting ? '#83dfcf' : '#bff7f0';
+        ctx.fillRect(p.x - 16, p.y + 20, (p.boost / 100) * 32, 4);
+        ctx.restore();
+      }
 
       // Prompt badge on top of diver/item
       if (nearestItem && curState === 'playing') {

@@ -206,6 +206,9 @@ export default function App() {
         <kbd>E</kbd> / <kbd>Space</kbd> <small>Interact</small>
       </span>
       <span>
+        <kbd>SHIFT</kbd> <small>Boost</small>
+      </span>
+      <span>
         <kbd>ESC</kbd> <small>Pause</small>
       </span>
     </div>
