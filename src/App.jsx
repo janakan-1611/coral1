@@ -190,10 +190,13 @@ export default function App() {
     const stars = stats.score >= threeStarScore ? 3 : stats.score >= twoStarScore ? 2 : 1;
 
     const elapsed = Math.max(1, stats.elapsed || 0);
+    const speedBonus =
+      elapsed <= level.parTime ? Math.round(((level.parTime - elapsed) / level.parTime) * 120) : 0;
+    const finalScore = stats.score + speedBonus;
     const prevBestTime = save.bestTimes?.[levelId];
     const isNewBestTime = !prevBestTime || elapsed < prevBestTime;
 
-    setStats((s) => (s ? { ...s, isNewBestTime } : s));
+    setStats((s) => (s ? { ...s, score: finalScore, speedBonus, isNewBestTime } : s));
 
     setSave((prev) => {
       const prevStars = prev.completed[levelId]?.stars || 0;
@@ -207,12 +210,12 @@ export default function App() {
           ...prev.completed,
           [levelId]: {
             stars: Math.max(prevStars, stars),
-            score: Math.max(prevBest, stats.score)
+            score: Math.max(prevBest, finalScore)
           }
         },
         bestScores: {
           ...prev.bestScores,
-          [levelId]: Math.max(prevBest, stats.score)
+          [levelId]: Math.max(prevBest, finalScore)
         },
         bestTimes: {
           ...(prev.bestTimes || {}),
@@ -615,13 +618,24 @@ export default function App() {
                 <small>FINAL SCORE</small>
               </div>
               <div>
-                <b>{save.completed[levelId]?.stars || 1}/3</b>
-                <small>STARS EARNED</small>
+                <b>{formatTime(stats.elapsed)}</b>
+                <small>CLEAR TIME</small>
               </div>
               <div>
                 <b>{stats.health}%</b>
                 <small>REEF HEALTH</small>
               </div>
+            </div>
+            <div className="bonus-line">
+              <span>
+                SPEED BONUS <b>+{stats.speedBonus || 0}</b>
+              </span>
+              <span>
+                RESONANCE <b>+{stats.comboBonus || 0}</b>
+              </span>
+              <span>
+                MAX STREAK <b>x{Math.max(1, stats.maxStreak || 1)}</b>
+              </span>
             </div>
             <button className="primary-btn full" onClick={nextLevel}>
               {levelId === 4 ? 'See the restored world' : 'Next level'} ↗

@@ -936,6 +936,22 @@ h2 em {
   color: #8eafb7;
 }
 
+.bonus-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-bottom: 18px;
+  color: #96b8bf;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.bonus-line b {
+  color: #83dfcf;
+  margin-left: 4px;
+}
+
 .victory-stage {
   min-height: 700px;
 }
