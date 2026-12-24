@@ -660,14 +660,22 @@ export default function WorldCanvas({
       ctx.scale(p.facing, 1);
       ctx.rotate(p.tilt);
 
-      if (curLevel.id >= 3) {
-        const beam = ctx.createRadialGradient(14, -14, 2, 42, -8, 65);
-        beam.addColorStop(0, 'rgba(186, 250, 240, 0.25)');
+      if (curLevel.id >= 3 || p.boosting) {
+        const beam = ctx.createRadialGradient(14, -14, 2, 42, -8, p.boosting ? 72 : 65);
+        beam.addColorStop(0, p.boosting ? 'rgba(131, 223, 207, 0.34)' : 'rgba(186, 250, 240, 0.25)');
         beam.addColorStop(1, 'rgba(186, 250, 240, 0)');
         ctx.fillStyle = beam;
         ctx.beginPath();
-        ctx.arc(38, -10, 62, 0, Math.PI * 2);
+        ctx.arc(38, -10, p.boosting ? 68 : 62, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      if (p.boosting) {
+        ctx.strokeStyle = 'rgba(131, 223, 207, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-18, 0, 10 + (world.tick % 6), Math.PI * 0.6, Math.PI * 1.4);
+        ctx.stroke();
       }
 
       const finSwing = Math.sin(world.tick * 0.25) * 3;
