@@ -1179,6 +1179,27 @@ footer button {
   }
 }
 
+@media (forced-colors: active) {
+  .primary-btn,
+  .ghost-btn,
+  .sound-button,
+  .level-card,
+  .hud-grid > div,
+  .modal-card,
+  .pad-btn,
+  .interact-btn,
+  .meter {
+    border: 1px solid CanvasText;
+  }
+  .meter i {
+    background: Highlight;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
