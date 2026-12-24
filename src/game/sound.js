@@ -86,3 +86,14 @@ export function playCompleteSound(enabled) {
     playTone(n, 0.36, { type: 'sine', gain: 0.07, delay: idx * 0.08 });
   });
 }
+
+export function playBoostSound(enabled) {
+  if (!enabled) return;
+  playTone(220, 0.14, { type: 'sine', gain: 0.035, slideTo: 340 });
+}
+
+export function playMilestoneSound(enabled) {
+  if (!enabled) return;
+  playTone(587.33, 0.16, { type: 'sine', gain: 0.055 });
+  playTone(880, 0.22, { type: 'triangle', gain: 0.045, delay: 0.07 });
+}

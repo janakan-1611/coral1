@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   playBlockedSound,
+  playBoostSound,
   playCollectSound,
   playPearlSound,
   playRestoreSound
@@ -457,6 +458,9 @@ export default function WorldCanvas({
 
         const mag = Math.hypot(dx, dy);
         const wantsBoost = Boolean(k.Shift) && mag > 0.05 && p.boost > 2;
+        if (wantsBoost && !p.boosting) {
+          playBoostSound(propsRef.current.soundOn);
+        }
         p.boosting = wantsBoost;
         if (wantsBoost) {
           p.boost = Math.max(0, p.boost - 1.15 * dt);

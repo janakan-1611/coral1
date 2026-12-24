@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import WorldCanvas from './game/WorldCanvas.jsx';
-import { playCompleteSound, setMasterVolume, VOLUME_LEVELS } from './game/sound.js';
+import { playCompleteSound, playMilestoneSound, setMasterVolume, VOLUME_LEVELS } from './game/sound.js';
 import { LEVELS } from './levels.js';
 
 const SAVE_KEY = 'coral-alembic-progress-v1';
@@ -252,6 +252,12 @@ export default function App() {
   const missionReady = Boolean(
     stats && stats.restored >= level.target && stats.pearls >= pearlsNeeded && stats.health >= 55
   );
+
+  useEffect(() => {
+    if (screen === 'playing' && missionReady) {
+      playMilestoneSound(save.sound);
+    }
+  }, [missionReady, screen, save.sound]);
 
   const controls = (
     <div className="controls-line">
