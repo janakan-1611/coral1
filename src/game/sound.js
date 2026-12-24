@@ -1,4 +1,16 @@
 let audioCtx = null;
+let masterGain = 1;
+
+export const VOLUME_LEVELS = [
+  { label: 'Low', gain: 0.45 },
+  { label: 'Med', gain: 1 },
+  { label: 'High', gain: 1.55 }
+];
+
+export function setMasterVolume(levelIndex) {
+  const idx = Math.max(0, Math.min(VOLUME_LEVELS.length - 1, Math.floor(Number(levelIndex) || 0)));
+  masterGain = VOLUME_LEVELS[idx].gain;
+}
 
 function getContext() {
   if (typeof window === 'undefined') return null;
@@ -28,7 +40,7 @@ function playTone(freq, duration, { type = 'sine', gain = 0.08, delay = 0, slide
     }
 
     amp.gain.setValueAtTime(0.0001, now);
-    amp.gain.exponentialRampToValueAtTime(gain, now + 0.015);
+    amp.gain.exponentialRampToValueAtTime(Math.max(0.001, gain * masterGain), now + 0.015);
     amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(amp);

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import WorldCanvas from './game/WorldCanvas.jsx';
-import { playCompleteSound } from './game/sound.js';
+import { playCompleteSound, setMasterVolume, VOLUME_LEVELS } from './game/sound.js';
 import { LEVELS } from './levels.js';
 
 const SAVE_KEY = 'coral-alembic-progress-v1';
-const freshSave = () => ({ unlocked: 1, completed: {}, bestScores: {}, bestTimes: {}, sound: true });
+const freshSave = () => ({ unlocked: 1, completed: {}, bestScores: {}, bestTimes: {}, sound: true, volume: 1 });
 
 function formatTime(seconds) {
   const total = Math.max(0, Math.floor(seconds));
@@ -49,7 +49,8 @@ function readSave() {
       completed,
       bestScores,
       bestTimes,
-      sound: typeof raw.sound === 'boolean' ? raw.sound : true
+      sound: typeof raw.sound === 'boolean' ? raw.sound : true,
+      volume: Math.max(0, Math.min(VOLUME_LEVELS.length - 1, Math.floor(Number(raw.volume ?? 1))))
     };
   } catch {
     return freshSave();
@@ -69,6 +70,7 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    setMasterVolume(save.volume);
   }, [save]);
 
   useEffect(() => {
@@ -298,6 +300,14 @@ export default function App() {
             aria-pressed={save.sound}
           >
             {save.sound ? '♫' : '♪'} {save.sound ? 'Sound on' : 'Sound off'}
+          </button>
+          <button
+            type="button"
+            className="sound-button"
+            onClick={() => setSave((s) => ({ ...s, volume: ((s.volume ?? 1) + 1) % VOLUME_LEVELS.length }))}
+            aria-label={`Cycle volume, currently ${VOLUME_LEVELS[save.volume ?? 1].label}`}
+          >
+            Vol: {VOLUME_LEVELS[save.volume ?? 1].label}
           </button>
         </div>
       </header>
