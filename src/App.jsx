@@ -215,6 +215,9 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <a className="skip-link visually-hidden" href="#main-content">
+        Skip to content
+      </a>
       <header className="topbar">
         <button className="brand" onClick={() => setScreen('home')}>
           <span className="brand-mark">✿</span>
@@ -237,7 +240,8 @@ export default function App() {
         </div>
       </header>
 
-      {screen === 'home' && (
+      <div id="main-content" tabIndex={-1}>
+        {screen === 'home' && (
         <section className="hero">
           <div className="hero-copy">
             <div className="eyebrow">
@@ -584,6 +588,8 @@ export default function App() {
           </div>
         </section>
       )}
+
+      </div>
 
       <footer>
         <span>© 2026 CORAL ALEMBIC</span>
