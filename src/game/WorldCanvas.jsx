@@ -84,6 +84,7 @@ export default function WorldCanvas({
       Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   );
   const [nearbyPrompt, setNearbyPrompt] = useState(null);
+  const [activePad, setActivePad] = useState(null);
 
   const propsRef = useRef({
     level,
@@ -897,8 +898,9 @@ export default function WorldCanvas({
     pointerTargetRef.current = { x: cx, y: cy };
   };
 
-  const setTouchDir = (dx, dy) => {
+  const setTouchDir = (dx, dy, dirName = null) => {
     touchDirRef.current = { dx, dy };
+    setActivePad(dirName);
   };
 
   return (
@@ -913,45 +915,49 @@ export default function WorldCanvas({
         <div className="dpad" role="group" aria-label="Directional swim controls">
           <button
             type="button"
-            className="pad-btn up"
-            onPointerDown={() => setTouchDir(0, -1)}
+            className={`pad-btn up ${activePad === 'up' ? 'pressed' : ''}`}
+            onPointerDown={() => setTouchDir(0, -1, 'up')}
             onPointerUp={() => setTouchDir(0, 0)}
             onPointerLeave={() => setTouchDir(0, 0)}
             onPointerCancel={() => setTouchDir(0, 0)}
             aria-label="Swim up"
+            aria-pressed={activePad === 'up'}
           >
             ▲
           </button>
           <button
             type="button"
-            className="pad-btn left"
-            onPointerDown={() => setTouchDir(-1, 0)}
+            className={`pad-btn left ${activePad === 'left' ? 'pressed' : ''}`}
+            onPointerDown={() => setTouchDir(-1, 0, 'left')}
             onPointerUp={() => setTouchDir(0, 0)}
             onPointerLeave={() => setTouchDir(0, 0)}
             onPointerCancel={() => setTouchDir(0, 0)}
             aria-label="Swim left"
+            aria-pressed={activePad === 'left'}
           >
             ◀
           </button>
           <button
             type="button"
-            className="pad-btn down"
-            onPointerDown={() => setTouchDir(0, 1)}
+            className={`pad-btn down ${activePad === 'down' ? 'pressed' : ''}`}
+            onPointerDown={() => setTouchDir(0, 1, 'down')}
             onPointerUp={() => setTouchDir(0, 0)}
             onPointerLeave={() => setTouchDir(0, 0)}
             onPointerCancel={() => setTouchDir(0, 0)}
             aria-label="Swim down"
+            aria-pressed={activePad === 'down'}
           >
             ▼
           </button>
           <button
             type="button"
-            className="pad-btn right"
-            onPointerDown={() => setTouchDir(1, 0)}
+            className={`pad-btn right ${activePad === 'right' ? 'pressed' : ''}`}
+            onPointerDown={() => setTouchDir(1, 0, 'right')}
             onPointerUp={() => setTouchDir(0, 0)}
             onPointerLeave={() => setTouchDir(0, 0)}
             onPointerCancel={() => setTouchDir(0, 0)}
             aria-label="Swim right"
+            aria-pressed={activePad === 'right'}
           >
             ▶
           </button>

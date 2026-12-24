@@ -726,7 +726,8 @@ h2 em {
   touch-action: none;
 }
 
-.pad-btn:active {
+.pad-btn:active,
+.pad-btn.pressed {
   background: #83dfcf;
   color: #062b3c;
 }
