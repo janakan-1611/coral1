@@ -69,6 +69,10 @@ export default function App() {
         resources: cfg.resources,
         health: cfg.health,
         water: cfg.water,
+        streak: 0,
+        maxStreak: 0,
+        comboBonus: 0,
+        lastActionAt: 0,
         started: Date.now()
       });
       setNotice('');
@@ -78,9 +82,23 @@ export default function App() {
     [save.unlocked]
   );
 
+  const applyActionStreak = (s, basePoints) => {
+    const now = Date.now();
+    const withinWindow = s.lastActionAt > 0 && now - s.lastActionAt <= 5500;
+    const streak = withinWindow ? s.streak + 1 : 1;
+    const bonus = streak > 1 ? Math.min(60, (streak - 1) * 15) : 0;
+    return {
+      streak,
+      maxStreak: Math.max(s.maxStreak || 0, streak),
+      comboBonus: (s.comboBonus || 0) + bonus,
+      lastActionAt: now,
+      score: s.score + basePoints + bonus
+    };
+  };
+
   const handleCollect = useCallback(() => {
     setNotice('');
-    setStats((s) => (s ? { ...s, resources: s.resources + 1, score: s.score + 35 } : s));
+    setStats((s) => (s ? { ...s, resources: s.resources + 1, ...applyActionStreak(s, 35) } : s));
   }, []);
 
   const handlePearl = useCallback(() => {
@@ -90,9 +108,9 @@ export default function App() {
         ? {
             ...s,
             pearls: s.pearls + 1,
-            score: s.score + 80,
             health: Math.min(100, s.health + 3),
-            water: Math.min(100, s.water + 1)
+            water: Math.min(100, s.water + 1),
+            ...applyActionStreak(s, 80)
           }
         : s
     );
@@ -106,9 +124,9 @@ export default function App() {
             ...s,
             resources: s.resources - 1,
             restored: s.restored + 1,
-            score: s.score + 150,
             health: Math.min(100, s.health + 9),
-            water: Math.min(100, s.water + 2)
+            water: Math.min(100, s.water + 2),
+            ...applyActionStreak(s, 150)
           }
         : s
     );
@@ -422,7 +440,10 @@ export default function App() {
           <div className="hud-grid">
             <div>
               <small>SCORE</small>
-              <strong>{stats.score.toLocaleString()}</strong>
+              <strong>
+                {stats.score.toLocaleString()}
+                {stats.streak > 1 && <span className="streak-pill"> x{stats.streak}</span>}
+              </strong>
             </div>
             <div>
               <small>REEF HEALTH</small>

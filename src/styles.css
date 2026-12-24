@@ -659,6 +659,12 @@ h2 em {
   color: #f2c37f;
 }
 
+.hud-grid .streak-pill {
+  font-size: 11px;
+  color: #83dfcf;
+  margin-left: 6px;
+}
+
 .meter {
   height: 3px;
   background: #234b5b;
