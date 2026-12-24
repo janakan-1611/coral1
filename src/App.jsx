@@ -108,6 +108,22 @@ export default function App() {
     [save.unlocked]
   );
 
+  useEffect(() => {
+    const onGlobalKey = (e) => {
+      if (e.repeat) return;
+      const key = e.key.toLowerCase();
+      if (key === 'm') {
+        setSave((s) => ({ ...s, sound: !s.sound }));
+      } else if (key === 'r' && (screen === 'playing' || screen === 'paused')) {
+        startLevel(levelId, true);
+      } else if (e.key === 'Escape' && (screen === 'levels' || screen === 'briefing')) {
+        setScreen(screen === 'briefing' ? 'levels' : 'home');
+      }
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
+  }, [screen, levelId, startLevel]);
+
   const applyActionStreak = (s, basePoints) => {
     const now = Date.now();
     const withinWindow = s.lastActionAt > 0 && now - s.lastActionAt <= 5500;
