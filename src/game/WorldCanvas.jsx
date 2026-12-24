@@ -66,6 +66,7 @@ export default function WorldCanvas({
   runId,
   state,
   resources,
+  health = 60,
   onCollect,
   onRestore,
   onPearl,
@@ -88,6 +89,7 @@ export default function WorldCanvas({
     level,
     state,
     resources,
+    health,
     onCollect,
     onRestore,
     onPearl,
@@ -99,6 +101,7 @@ export default function WorldCanvas({
     level,
     state,
     resources,
+    health,
     onCollect,
     onRestore,
     onPearl,
@@ -434,7 +437,7 @@ export default function WorldCanvas({
     };
 
     const draw = (time) => {
-      const { level: curLevel, state: curState, resources: curResources } = propsRef.current;
+      const { level: curLevel, state: curState, resources: curResources, health: curHealth } = propsRef.current;
       const dt = Math.min((time - last) / 16.67 || 1, 2);
       last = time;
       if (curState === 'playing') {
@@ -520,10 +523,10 @@ export default function WorldCanvas({
       ctx.fillStyle = depthGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Sunlit caustic rays
+      // Sunlit caustic rays (brighten as reef health recovers)
       const motionScale = reducedMotionRef.current ? 0 : 1;
       ctx.save();
-      ctx.globalAlpha = 0.11;
+      ctx.globalAlpha = 0.07 + clamp(curHealth / 100, 0, 1) * 0.09;
       for (let i = 0; i < 7; i++) {
         ctx.fillStyle = '#a5fff0';
         ctx.beginPath();
@@ -567,8 +570,9 @@ export default function WorldCanvas({
         ctx.stroke();
       });
 
-      // Fish
-      world.fish.forEach((f) => {
+      // Fish (more fish appear as reef health recovers)
+      const activeFish = Math.max(3, Math.round((clamp(curHealth, 25, 100) / 100) * world.fish.length));
+      world.fish.slice(0, activeFish).forEach((f) => {
         if (curState === 'playing') {
           f.nx += f.s * f.dir * dt;
           if (f.nx < -0.05) f.nx = 1.05;

@@ -563,6 +563,7 @@ export default function App() {
             runId={runId}
             state={screen}
             resources={stats.resources}
+            health={stats.health}
             onCollect={handleCollect}
             onRestore={handleRestore}
             onPearl={handlePearl}
