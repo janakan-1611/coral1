@@ -847,13 +847,30 @@ export default function WorldCanvas({
       keysRef.current[e.key] = false;
     };
 
+    const clearInputsAndPause = () => {
+      keysRef.current = {};
+      touchDirRef.current = { dx: 0, dy: 0 };
+      pointerTargetRef.current = null;
+      if (propsRef.current.state === 'playing') {
+        propsRef.current.onTogglePause();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) clearInputsAndPause();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', clearInputsAndPause);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', clearInputsAndPause);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [level, runId, interact]);
 
