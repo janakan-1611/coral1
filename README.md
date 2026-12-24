@@ -17,10 +17,10 @@ Completing a level unlocks the next. Level four is the final level; there is no 
 
 - React interface and Vite development/build workflow
 - Canvas-rendered underwater world with swimming, fish, bubbles and sea grass
-- Keyboard movement (WASD or arrow keys) and nearby interaction (E)
-- Coral restoration, supply collection, pearl collection and ecosystem health
-- Score and performance-based star ratings
-- Four-level progression and LocalStorage save data
+- Keyboard movement (WASD or arrow keys), swim boost (`Shift`), and nearby interaction (`E` / `Space`)
+- Coral restoration, supply collection, pearl collection, Reef Resonance streak combos, and ecosystem health
+- Score, par-time speed bonuses, fastest clear times, and performance-based star ratings
+- Four-level progression, 3-level master volume control, and LocalStorage save data
 - Pause, restart, replay and final victory screens
 - Responsive desktop and mobile layouts
 
@@ -45,8 +45,11 @@ npm run preview
 | Key | Action |
 | --- | --- |
 | W / A / S / D or arrow keys | Swim |
-| E | Interact with a nearby coral or object |
-| Pause button | Pause the expedition |
+| Shift (while swimming) | Swim boost |
+| E / Space | Interact with a nearby coral or object |
+| M | Mute / unmute sound |
+| R | Restart current level |
+| Esc | Pause / navigate back |
 
 Collect glowing shells for supplies, then approach damaged coral and interact to restore it. In levels three and four, collect pearls as an additional mission objective. Use **Check mission** when the objectives and reef-health requirement are met.
 
@@ -65,4 +68,4 @@ Progress is stored in browser LocalStorage under `coral-alembic-progress-v1`. Us
 
 ## Quality notes
 
-Run `npm run build` before deployment. The game uses custom Canvas drawing and CSS artwork; no third-party image assets are required.
+Run `npm test` and `npm run build` before deployment. The game uses custom Canvas drawing and CSS artwork; no third-party image assets are required.
