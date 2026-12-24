@@ -13,6 +13,7 @@ export const LEVELS = [
     resources: 5,
     health: 58,
     water: 88,
+    parTime: 45,
     palette: ['#0b7890', '#20b8b0', '#f5a66b']
   },
   {
@@ -29,6 +30,7 @@ export const LEVELS = [
     resources: 6,
     health: 48,
     water: 76,
+    parTime: 60,
     palette: ['#075b7a', '#168d9d', '#f2a06b']
   },
   {
@@ -45,6 +47,7 @@ export const LEVELS = [
     resources: 5,
     health: 42,
     water: 68,
+    parTime: 75,
     palette: ['#102e65', '#276d9d', '#a18be8']
   },
   {
@@ -61,6 +64,7 @@ export const LEVELS = [
     resources: 7,
     health: 35,
     water: 62,
+    parTime: 90,
     palette: ['#10244e', '#236e91', '#8b8cf4']
   }
 ];

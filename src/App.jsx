@@ -6,6 +6,13 @@ import { LEVELS } from './levels.js';
 const SAVE_KEY = 'coral-alembic-progress-v1';
 const freshSave = () => ({ unlocked: 1, completed: {}, bestScores: {}, sound: true });
 
+function formatTime(seconds) {
+  const total = Math.max(0, Math.floor(seconds));
+  const mins = String(Math.floor(total / 60)).padStart(2, '0');
+  const secs = String(total % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
 function readSave() {
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
@@ -56,6 +63,14 @@ export default function App() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }, [save]);
 
+  useEffect(() => {
+    if (screen !== 'playing') return undefined;
+    const id = window.setInterval(() => {
+      setStats((s) => (s ? { ...s, elapsed: (s.elapsed || 0) + 1 } : s));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [screen]);
+
   const startLevel = useCallback(
     (id, skipBriefing = false) => {
       if (id > save.unlocked) return;
@@ -73,6 +88,7 @@ export default function App() {
         maxStreak: 0,
         comboBonus: 0,
         lastActionAt: 0,
+        elapsed: 0,
         started: Date.now()
       });
       setNotice('');
@@ -479,6 +495,12 @@ export default function App() {
               <small>SUPPLIES</small>
               <strong>
                 {stats.resources} <span>✦</span>
+              </strong>
+            </div>
+            <div>
+              <small>TIME · PAR {formatTime(level.parTime)}</small>
+              <strong className={stats.elapsed <= level.parTime ? 'pace-good' : 'pace-over'}>
+                {formatTime(stats.elapsed)}
               </strong>
             </div>
             {pearlsNeeded > 0 && (

@@ -665,6 +665,14 @@ h2 em {
   margin-left: 6px;
 }
 
+.hud-grid strong.pace-good {
+  color: #83dfcf;
+}
+
+.hud-grid strong.pace-over {
+  color: #f4c989;
+}
+
 .meter {
   height: 3px;
   background: #234b5b;
