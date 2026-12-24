@@ -18,6 +18,12 @@ LEVELS.forEach((lvl, idx) => {
   assert.ok(lvl.title && lvl.biome && lvl.goal, `Level ${lvl.id} missing metadata`);
   assert.ok(lvl.target > 0 && lvl.parTime > 0, `Level ${lvl.id} invalid target/parTime`);
   assert.ok(Array.isArray(lvl.palette) && lvl.palette.length === 3, `Level ${lvl.id} palette invalid`);
+  assert.ok(
+    lvl.resources + lvl.shells >= lvl.target,
+    `Level ${lvl.id} has insufficient supplies (${lvl.resources} + ${lvl.shells} < ${lvl.target})`
+  );
+  const maxHealth = Math.min(100, lvl.health + lvl.target * 9 + (lvl.pearls || 0) * 3);
+  assert.ok(maxHealth >= 55, `Level ${lvl.id} cannot reach 55% health requirement (max ${maxHealth}%)`);
 });
 
 // 2. Validate audio module exports work safely in headless Node
