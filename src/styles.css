@@ -903,6 +903,18 @@ h2 em {
   color: #476571;
 }
 
+.best-time-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid rgba(243, 199, 126, 0.5);
+  border-radius: 999px;
+  background: rgba(243, 199, 126, 0.12);
+  color: #f3c77e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
 .result-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

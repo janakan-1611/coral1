@@ -4,7 +4,7 @@ import { playCompleteSound } from './game/sound.js';
 import { LEVELS } from './levels.js';
 
 const SAVE_KEY = 'coral-alembic-progress-v1';
-const freshSave = () => ({ unlocked: 1, completed: {}, bestScores: {}, sound: true });
+const freshSave = () => ({ unlocked: 1, completed: {}, bestScores: {}, bestTimes: {}, sound: true });
 
 function formatTime(seconds) {
   const total = Math.max(0, Math.floor(seconds));
@@ -37,10 +37,18 @@ function readSave() {
         if (val > 0) bestScores[l.id] = val;
       }
     }
+    const bestTimes = {};
+    if (raw.bestTimes && typeof raw.bestTimes === 'object') {
+      for (const l of LEVELS) {
+        const val = Math.floor(Number(raw.bestTimes[l.id]) || 0);
+        if (val > 0) bestTimes[l.id] = val;
+      }
+    }
     return {
       unlocked,
       completed,
       bestScores,
+      bestTimes,
       sound: typeof raw.sound === 'boolean' ? raw.sound : true
     };
   } catch {
@@ -181,9 +189,17 @@ export default function App() {
     const twoStarScore = baseScore + 35;
     const stars = stats.score >= threeStarScore ? 3 : stats.score >= twoStarScore ? 2 : 1;
 
+    const elapsed = Math.max(1, stats.elapsed || 0);
+    const prevBestTime = save.bestTimes?.[levelId];
+    const isNewBestTime = !prevBestTime || elapsed < prevBestTime;
+
+    setStats((s) => (s ? { ...s, isNewBestTime } : s));
+
     setSave((prev) => {
       const prevStars = prev.completed[levelId]?.stars || 0;
       const prevBest = prev.bestScores[levelId] || 0;
+      const prevTime = prev.bestTimes?.[levelId];
+      const nextBestTime = prevTime ? Math.min(prevTime, elapsed) : elapsed;
       return {
         ...prev,
         unlocked: Math.max(prev.unlocked, Math.min(4, levelId + 1)),
@@ -197,6 +213,10 @@ export default function App() {
         bestScores: {
           ...prev.bestScores,
           [levelId]: Math.max(prevBest, stats.score)
+        },
+        bestTimes: {
+          ...(prev.bestTimes || {}),
+          [levelId]: nextBestTime
         }
       };
     });
@@ -392,7 +412,13 @@ export default function App() {
                           : locked
                             ? '🔒 LOCKED'
                             : '○ READY'}{' '}
-                        {done && <small> · BEST {save.bestScores[l.id] || 0}</small>}
+                        {done && (
+                          <small>
+                            {' '}
+                            · BEST {save.bestScores[l.id] || 0}
+                            {save.bestTimes?.[l.id] ? ` · ${formatTime(save.bestTimes[l.id])}` : ''}
+                          </small>
+                        )}
                       </span>
                       <button disabled={locked} onClick={() => startLevel(l.id)}>
                         {locked ? 'Locked' : done ? 'Replay' : 'Play'} ↗
@@ -582,6 +608,7 @@ export default function App() {
               {'★'.repeat(save.completed[levelId]?.stars || 1)}
               <span>{'★'.repeat(3 - (save.completed[levelId]?.stars || 1))}</span>
             </div>
+            {stats.isNewBestTime && <div className="best-time-badge">NEW BEST TIME · {formatTime(stats.elapsed)}</div>}
             <div className="result-stats">
               <div>
                 <b>{stats.score}</b>
