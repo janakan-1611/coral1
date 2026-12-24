@@ -77,6 +77,10 @@ export default function WorldCanvas({
   const keysRef = useRef({});
   const touchDirRef = useRef({ dx: 0, dy: 0 });
   const pointerTargetRef = useRef(null);
+  const reducedMotionRef = useRef(
+    typeof window !== 'undefined' &&
+      Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  );
   const [nearbyPrompt, setNearbyPrompt] = useState(null);
 
   const propsRef = useRef({
@@ -493,13 +497,14 @@ export default function WorldCanvas({
       ctx.fillRect(0, 0, width, height);
 
       // Sunlit caustic rays
+      const motionScale = reducedMotionRef.current ? 0 : 1;
       ctx.save();
       ctx.globalAlpha = 0.11;
       for (let i = 0; i < 7; i++) {
         ctx.fillStyle = '#a5fff0';
         ctx.beginPath();
         ctx.ellipse(
-          ((i * 177 + world.tick * 0.25) % (width + 160)) - 70,
+          ((i * 177 + world.tick * 0.25 * motionScale) % (width + 160)) - 70,
           20,
           26,
           height * 0.65,
@@ -524,7 +529,7 @@ export default function WorldCanvas({
 
       // Bubbles
       world.bubbles.forEach((b) => {
-        if (curState === 'playing') {
+        if (curState === 'playing' && !reducedMotionRef.current) {
           b.ny -= (b.s * dt) / height;
           if (b.ny < -0.02) {
             b.ny = 1.02;
@@ -627,7 +632,7 @@ export default function WorldCanvas({
       // Render items (restored corals remain vibrant on the reef!)
       world.items.forEach((it) => {
         if (it.done && it.type !== 'coral') return;
-        const bob = Math.sin(world.tick * 0.04 + it.phase) * 4;
+        const bob = reducedMotionRef.current ? 0 : Math.sin(world.tick * 0.04 + it.phase) * 4;
         const isNear = nearestItem && nearestItem.id === it.id;
         if (it.type === 'coral') {
           drawCoral(it, bob, isNear, world.tick, curResources >= 1);
