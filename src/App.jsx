@@ -231,9 +231,11 @@ export default function App() {
             <i /> PROGRESS SAVED
           </span>
           <button
+            type="button"
             className="sound-button"
             onClick={() => setSave((s) => ({ ...s, sound: !s.sound }))}
             aria-label="Toggle sound"
+            aria-pressed={save.sound}
           >
             {save.sound ? '♫' : '♪'} {save.sound ? 'Sound on' : 'Sound off'}
           </button>
@@ -487,10 +489,10 @@ export default function App() {
       )}
 
       {screen === 'paused' && (
-        <section className="modal-stage modal-overlay" role="dialog" aria-modal="true">
+        <section className="modal-stage modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-modal-title">
           <div className="modal-card">
             <div className="eyebrow">EXPEDITION ON HOLD</div>
-            <h2>
+            <h2 id="pause-modal-title">
               Take a <em>breather.</em>
             </h2>
             <p>Your reef is waiting right where you left it.</p>
@@ -508,11 +510,11 @@ export default function App() {
       )}
 
       {screen === 'complete' && stats && (
-        <section className="modal-stage">
+        <section className="modal-stage" aria-labelledby="complete-modal-title">
           <div className="modal-card">
-            <div className="success-icon">✿</div>
+            <div className="success-icon" aria-hidden="true">✿</div>
             <div className="eyebrow">REGION RESTORED · LEVEL 0{levelId}</div>
-            <h2>
+            <h2 id="complete-modal-title">
               Beautiful <em>work.</em>
             </h2>
             <p>You helped this reef grow stronger. The ocean is a little healthier today.</p>
@@ -545,11 +547,11 @@ export default function App() {
       )}
 
       {screen === 'victory' && (
-        <section className="modal-stage victory-stage">
+        <section className="modal-stage victory-stage" aria-labelledby="victory-modal-title">
           <div className="modal-card victory-card">
-            <div className="success-icon">✧</div>
+            <div className="success-icon" aria-hidden="true">✧</div>
             <div className="eyebrow">THE EXPEDITION IS COMPLETE</div>
-            <h2>
+            <h2 id="victory-modal-title">
               WORLD <em>RESTORED.</em>
             </h2>
             <p>
