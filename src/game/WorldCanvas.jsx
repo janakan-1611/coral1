@@ -343,6 +343,12 @@ export default function WorldCanvas({
         ctx.lineTo(ox, -7);
         ctx.stroke();
       });
+
+      const shimmerAlpha = reducedMotionRef.current ? 0.45 : 0.35 + Math.sin(tick * 0.1 + it.phase) * 0.3;
+      ctx.fillStyle = `rgba(255, 250, 220, ${shimmerAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(-4, -3, 2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     };
 
@@ -382,6 +388,13 @@ export default function WorldCanvas({
       ctx.beginPath();
       ctx.arc(0, -1, 8, 0, Math.PI * 2);
       ctx.fill();
+
+      const ringR = reducedMotionRef.current ? 13 : 11 + ((tick * 0.16) % 7);
+      ctx.strokeStyle = 'rgba(229, 220, 255, 0.38)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, -1, ringR, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     };
 
