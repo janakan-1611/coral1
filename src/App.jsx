@@ -8,7 +8,34 @@ const freshSave = () => ({ unlocked: 1, completed: {}, bestScores: {}, sound: tr
 
 function readSave() {
   try {
-    return { ...freshSave(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') };
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    if (!raw || typeof raw !== 'object') return freshSave();
+    const unlocked = Math.max(1, Math.min(LEVELS.length, Math.floor(Number(raw.unlocked) || 1)));
+    const completed = {};
+    if (raw.completed && typeof raw.completed === 'object') {
+      for (const l of LEVELS) {
+        const entry = raw.completed[l.id];
+        if (entry && typeof entry === 'object') {
+          completed[l.id] = {
+            stars: Math.max(0, Math.min(3, Math.floor(Number(entry.stars) || 0))),
+            score: Math.max(0, Math.floor(Number(entry.score) || 0))
+          };
+        }
+      }
+    }
+    const bestScores = {};
+    if (raw.bestScores && typeof raw.bestScores === 'object') {
+      for (const l of LEVELS) {
+        const val = Math.floor(Number(raw.bestScores[l.id]) || 0);
+        if (val > 0) bestScores[l.id] = val;
+      }
+    }
+    return {
+      unlocked,
+      completed,
+      bestScores,
+      sound: typeof raw.sound === 'boolean' ? raw.sound : true
+    };
   } catch {
     return freshSave();
   }
